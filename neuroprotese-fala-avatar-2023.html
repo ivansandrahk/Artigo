@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação (15 min) — Neuroprótese de Fala e Avatar (Nature, 2023)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-pill">
+          <span class="brand-dot"></span>
+          ICM • Neurociência
+        </span>
+        <span class="doc-title-mini">
+          <strong>Metzger et al. (Nature, 2023)</strong> — Neuroprótese de Fala e Avatar
+        </span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="timer-widget" id="timerWidget" title="Cronômetro da apresentação de 15 minutos">
+          <button class="icon-btn-sm" id="timerToggleBtn" aria-label="Iniciar ou pausar cronômetro" title="Iniciar / Pausar">▶</button>
+          <span class="timer-display" id="timerDisplay">00:00</span>
+          <button class="icon-btn-sm" id="timerResetBtn" aria-label="Zerar cronômetro" title="Zerar">↺</button>
+          <span class="timer-target" id="timerTarget">Meta do slide: 00:00 – 00:45</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="tool-btn" id="notesBtn" title="Mostrar/ocultar roteiro de fala (Tecla N)">
+          📝 Roteiro <span class="kbd-hint">N</span>
+        </button>
+        <button class="tool-btn" id="glossaryBtn" title="Glossário básico de Neurociência e ICM (Tecla G)">
+          📖 Glossário <span class="kbd-hint">G</span>
+        </button>
+        <button class="tool-btn" id="qaBtn" title="Possíveis perguntas da professora (Tecla Q)">
+          ❓ Arguição <span class="kbd-hint">Q</span>
+        </button>
+        <button class="tool-btn" id="outlineBtn" title="Índice de slides (Tecla O)">
+          ☰ Índice <span class="kbd-hint">O</span>
+        </button>
+        <button class="tool-btn" id="fullscreenBtn" title="Tela cheia para projetor (Tecla F)">
+          ⛶ <span class="kbd-hint">F</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 10%;"></div>
+    </div>
+
+    <!-- MAIN STAGE -->
+    <div class="stage-wrapper">
+      <main class="slide-viewport" id="slideViewport" aria-live="polite">
+        <!-- Renderizado dinamicamente por app.js -->
+      </main>
+
+      <!-- PRESENTER NOTES DRAWER -->
+      <aside class="notes-drawer" id="notesDrawer" aria-label="Roteiro de fala do apresentador">
+        <div class="notes-inner">
+          <span class="notes-tag" id="notesTag">🎙️ O que falar</span>
+          <div class="notes-text" id="notesContent"></div>
+          <button class="notes-close-btn" id="notesCloseBtn" title="Fechar roteiro (N)">✕ Fechar</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <footer class="bottombar">
+      <nav class="slide-dots" id="slideDots" aria-label="Navegação entre slides"></nav>
+
+      <div class="nav-controls">
+        <button class="nav-btn" id="prevSlideBtn" title="Slide anterior (Seta Esquerda)">← Anterior</button>
+        <span class="slide-num-pill" id="slideNumPill">1 / 10</span>
+        <button class="nav-btn primary" id="nextSlideBtn" title="Próximo slide (Seta Direita)">Próximo →</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: GLOSSÁRIO -->
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="glossaryTitle">📖 Glossário Rápido — Neurociência &amp; ICM</h2>
+        <button class="modal-close" data-close-modal="glossaryModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="glossary-search" id="glossarySearch" placeholder="Filtrar termo (ex: ECoG, HGA, WER, HuBERT, Somatotopia...)" />
+        <div class="glossary-grid" id="glossaryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERGUNTAS DA PROFESSORA -->
+  <div class="modal-backdrop" id="qaModal" role="dialog" aria-modal="true" aria-labelledby="qaTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="qaTitle">❓ Preparação para Arguição — Possíveis Perguntas</h2>
+        <button class="modal-close" data-close-modal="qaModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="qaList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ÍNDICE DE SLIDES -->
+  <div class="modal-backdrop" id="outlineModal" role="dialog" aria-modal="true" aria-labelledby="outlineTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="outlineTitle">☰ Roteiro dos 15 Minutos — Índice de Slides</h2>
+        <button class="modal-close" data-close-modal="outlineModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="outline-grid" id="outlineGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX DE ZOOM -->
+  <div class="lightbox-backdrop" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da figura">
+    <div class="lightbox-top">
+      <span class="lightbox-caption" id="lightboxCaption">Figura ampliada</span>
+      <button class="tool-btn" id="lightboxCloseBtn">✕ Fechar (Esc)</button>
+    </div>
+    <div class="lightbox-img-box">
+      <img id="lightboxImg" src="" alt="Visualização ampliada" />
+    </div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
